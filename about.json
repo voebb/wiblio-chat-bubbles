@@ -1,0 +1,9 @@
+{
+  "name": "wiblio-chat-bubbles",
+  "component": true,
+  "authors": "enstef",
+  "about_url": "https://github.com/voebb/wiblio-chat-bubbles",
+  "license_url": "https://github.com/voebb/wiblio-chat-bubbles/blob/main/LICENSE",
+  "theme_version": "1.0.0",
+  "assets": {}
+}

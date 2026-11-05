@@ -1,0 +1,12 @@
+:root {
+  --w-chat-border-radius: var(--d-border-radius);
+  --w-chat-bubble-border-radius: var(--space-4);
+  --w-chat-bubble-border-width: 1px;
+  --w-chat-separator-border-radius: var(--w-border-radius-full);
+  --w-chat-separator-border-color: var(
+    --content-border-color,
+    var(--primary-low-mid)
+  );
+  --w-border-radius-full: 999px;
+  --w-transition: all 0.2s ease;
+}

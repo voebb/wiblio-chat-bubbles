@@ -1,0 +1,112 @@
+@use "lib/viewport";
+
+// Chat message actions
+.chat-message-actions {
+  .d-icon {
+    color: var(--primary) !important;
+  }
+
+  .chat-message-reaction:not(.reacted),
+  .btn {
+    &:hover {
+      background-color: var(--d-hover);
+    }
+  }
+}
+
+// chat-composer
+.chat-composer {
+  @include viewport.until("sm") {
+    &-button.-send,
+    &-dropdown__menu-trigger {
+      height: 40px;
+      background-color: var(--primary-low);
+      border: 1px solid var(--content-border-color, var(--primary-low-mid));
+
+      .d-icon {
+        height: 18px;
+        padding: 0;
+        background-color: transparent;
+      }
+    }
+  }
+
+  @include viewport.from("sm") {
+    &-dropdown__menu-trigger {
+      // Avoid a border appearing on hover.
+      border: 0 !important;
+
+      .d-icon {
+        background-color: transparent;
+      }
+    }
+
+    &-dropdown__menu-trigger,
+    &-button.--emoji,
+    &-button.-send {
+      svg {
+        transition: var(--w-transition);
+      }
+    }
+
+    &-dropdown__menu-trigger,
+    &-button.--emoji {
+      svg {
+        padding: var(--space-2) !important;
+        border-radius: var(--w-border-radius-full);
+      }
+
+      &:hover {
+        svg {
+          color: var(--d-button-default-icon-color);
+          background-color: var(--d-button-default-bg-color--hover) !important;
+        }
+      }
+    }
+
+    &-button.--emoji {
+      padding-inline: 0;
+
+      &,
+      .is-focused & {
+        svg {
+          color: var(--d-button-default-icon-color) !important;
+        }
+      }
+    }
+
+    &-button.-send {
+      height: 50px;
+
+      &:not(:disabled) {
+        svg {
+          color: var(--d-button-default-icon-color);
+        }
+
+        &:hover {
+          svg {
+            color: var(--d-button-default-icon-color--hover);
+          }
+        }
+      }
+    }
+  }
+}
+
+// chat
+.c-navbar {
+  &__filter,
+  &__open-drawer-button {
+    border-radius: var(--w-border-radius-full);
+    height: var(--space-8) !important;
+
+    &:hover {
+      color: var(--primary) !important;
+      background-color: var(--d-button-default-bg-color--hover) !important;
+    }
+  }
+}
+
+.chat-scroll-to-bottom__button {
+  border-radius: var(--w-border-radius-full);
+}
