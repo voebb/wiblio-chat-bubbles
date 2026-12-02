@@ -1,7 +1,7 @@
 # wiblio-chat-bubbles
 
 A Discourse theme component containing Wiblio's chat bubbles, message actions,
-composer controls, and full-page chat styling. Requires Discourse Chat to be
+composer controls, and message separators. Requires Discourse Chat to be
 enabled. Works with Foundation and Wiblio; Wiblio is not a dependency.
 
 ## Installation
@@ -26,8 +26,8 @@ Long error messages and retry labels wrap within the message container.
 
 `stylesheets/variables.scss` defines all Wiblio variables needed by this component:
 
-- `--w-chat-border-radius`: `var(--d-border-radius)` for chat panels and the
-  composer. Override it to customize container rounding independently.
+- `--w-chat-border-radius`: `var(--d-border-radius)` for the composer.
+  Override it to customize composer rounding independently.
 - `--w-chat-bubble-border-radius`: `var(--space-4)` for message bubbles (16px
   with the default spacing scale), independent of the container radius.
 - `--w-chat-bubble-border-width`: 1px. Set to `0px` to hide bubble borders.
@@ -48,15 +48,15 @@ Long error messages and retry labels wrap within the message container.
 
 Colors come from the active Discourse palette, including dark mode. Composer
 borders use `--content-border-color` when provided by the parent theme and fall
-back to `--primary-low-mid` on Foundation. Chat panel radii use the component's
+back to `--primary-low-mid` on Foundation. Composer radii use the component's
 variable without changing Foundation's global `--d-border-radius`. Own-message
 bubbles use `--tertiary-low-mid` when provided by the parent theme and fall back
 to Discourse's `--tertiary-low` otherwise.
 
-The sidebar wrapper is transparent and its container has no inline-end border
-while the chat panel is active. Its footer backgrounds and fade are also
-transparent so they do not cover shadows. Other sidebar panels retain their
-theme styling.
+The component preserves the parent theme's full-page chat layout, backgrounds,
+sidebar and footer styling, and panel borders. Wiblio's full-page shadow,
+transparent sidebar, and panel layout live in Wiblio's
+`stylesheets/templates/chat.scss`.
 
 Wiblio retains its site header buttons, community lobby layout, and community
 integration. This component does not require the community plugin.
