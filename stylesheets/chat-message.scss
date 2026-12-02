@@ -75,6 +75,7 @@
 
   .chat-message-container.-deleted & {
     --w-chat-bubble-background: var(--danger-low);
+    --w-chat-bubble-border-color: var(--danger-medium);
     padding-block: 0;
 
     .chat-message-left-gutter__date,
@@ -281,4 +282,21 @@ body.has-group-chat {
   }
 }
 
-// TODO time is different length depending on language settings
+.chat-message-separator-date.with-last-visit
+  + .chat-message-separator__line-container
+  .chat-message-separator__line {
+  border-color: var(--highlight) !important;
+}
+
+.chat-message-separator-date.with-last-visit,
+.chat-message-separator-new {
+  --w-chat-separator-border-color: var(--highlight) !important;
+
+  .chat-message-separator__text {
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: var(--highlight-low);
+    }
+  }
+}
