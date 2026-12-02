@@ -1,0 +1,22 @@
+.w-chat-message-error {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-block-start: var(--space-3);
+  padding-inline: var(--space-4);
+  overflow-wrap: anywhere;
+
+  .is-by-current-user & {
+    text-align: end;
+  }
+
+  .chat-message-error__retry-btn {
+    max-width: 100%;
+    flex-wrap: wrap;
+    white-space: normal;
+    text-align: inherit;
+
+    .is-by-current-user & {
+      justify-content: flex-end;
+    }
+  }
+}

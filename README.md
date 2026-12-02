@@ -17,6 +17,13 @@ it to the parent theme in Discourse's theme settings.
 `common/common.scss` loads the stylesheets. The initializer handles message widths and the
 group-chat avatar layout in full-page chat, the drawer, and the community lobby.
 
+Delivery errors appear in a theme-owned row below the bubble, in normal flow.
+The original error remains hidden inside the message so Ember can update and
+remove it normally. The visible retry button forwards clicks to the original
+button, preserving Chat's retry handler. The initializer synchronizes the row
+when errors appear, change, or clear; repeated updates preserve keyboard focus.
+Long error messages and retry labels wrap within the message container.
+
 `stylesheets/variables.scss` defines all Wiblio variables needed by this component:
 
 - `--w-chat-border-radius`: `var(--d-border-radius)` for chat panels and the

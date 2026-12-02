@@ -1,4 +1,5 @@
 import { withPluginApi } from "discourse/lib/plugin-api";
+import { syncMessageError } from "../lib/message-error";
 
 let measurementContainer = null;
 
@@ -127,6 +128,7 @@ const updateChatMessageWidths = () => {
     }
 
     ensureBubbleTail(message);
+    syncMessageError(message);
 
     const contentWidth = measureUnconstrainedWidth(content);
     const messageStyle = getComputedStyle(message);
@@ -159,8 +161,13 @@ const runUpdates = () => {
 
 const containsRelevantChatNode = (node) =>
   node instanceof HTMLElement &&
-  (node.matches(".chat-message, .chat-channel-icon") ||
-    node.querySelector(".chat-message, .chat-channel-icon"));
+  !node.closest(".w-chat-message-error, .chat-content-measure") &&
+  (node.matches(
+    ".chat-message, .chat-channel-icon, .chat-message-error:not(.w-chat-message-error)"
+  ) ||
+    node.querySelector(
+      ".chat-message, .chat-channel-icon, .chat-message-error:not(.w-chat-message-error)"
+    ));
 
 export default {
   name: "update-chat-context",
@@ -170,9 +177,23 @@ export default {
       requestAnimationFrame(runUpdates);
 
       const observer = new MutationObserver((mutations) => {
-        const shouldUpdate = mutations.some((mutation) =>
-          Array.from(mutation.addedNodes).some(containsRelevantChatNode)
-        );
+        const shouldUpdate = mutations.some((mutation) => {
+          const target =
+            mutation.target instanceof Element
+              ? mutation.target
+              : mutation.target.parentElement;
+
+          if (target?.closest(".chat-content-measure, .w-chat-message-error")) {
+            return false;
+          }
+
+          return (
+            target?.closest(".chat-message-error") ||
+            [...mutation.addedNodes, ...mutation.removedNodes].some(
+              containsRelevantChatNode
+            )
+          );
+        });
 
         if (shouldUpdate) {
           requestAnimationFrame(runUpdates);
@@ -183,6 +204,7 @@ export default {
         observer.observe(document.body, {
           childList: true,
           subtree: true,
+          characterData: true,
         });
       }
 
