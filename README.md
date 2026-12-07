@@ -14,8 +14,10 @@ it to the parent theme in Discourse's theme settings.
 
 ## Styling
 
-`common/common.scss` loads the stylesheets. The initializer handles message widths and the
-group-chat avatar layout in full-page chat, the drawer, and the community lobby.
+`common/common.scss` loads the stylesheets. CSS sizes bubbles from their
+content in full-page chat, the drawer, and the community lobby. The chat
+message outlet renders the tail and selects the group-chat avatar layout
+using the message's channel.
 
 Delivery errors appear in a theme-owned row below the bubble, in normal flow.
 The original error remains hidden inside the message so Ember can update and
@@ -33,8 +35,7 @@ Long error messages and retry labels wrap within the message container.
 - `--w-chat-bubble-border-width`: 1px. Set to `0px` to hide bubble borders.
 - `--w-chat-bubble-border-color`: optional override. By default, each bubble's
   border uses its background color with OKLCH lightness reduced by 15%, including
-  own and deleted messages. Width calculations include the actual padding and
-  border widths to preserve room for message content.
+  own and deleted messages.
   Bubble tails use an inline SVG with the same border color and width. Its
   outline leaves the join open, and a fill strip covers the bubble border at
   the attachment point in direct and group chats.
