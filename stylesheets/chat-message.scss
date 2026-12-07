@@ -123,9 +123,11 @@
   }
 }
 
-// Keep Core's participant layout relative to the thread indicator's width.
-.chat-message-thread-indicator {
+// Core's thread preview queries its ancestor bubble. Give that bubble a
+// definite width so its query container cannot collapse its message content.
+.chat-message-container.has-thread-indicator > .chat-message {
   container-type: inline-size;
+  width: 100%;
 }
 
 .chat-reply {

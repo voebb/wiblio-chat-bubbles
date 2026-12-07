@@ -32,10 +32,18 @@ const coreCss = compileStyles(
   [
     '@use "common/foundation/mixins" as *;',
     '@use "mixins/chat-reaction" as *;',
-    ...["chat-message.scss", "chat-message-thread-indicator.scss"].map((file) =>
-      readFileSync(join(chatStyles, "common", file), "utf8")
-    ),
+    ...[
+      "common/chat-message.scss",
+      "common/chat-message-thread-indicator.scss",
+      "desktop/chat-message-thread-indicator.scss",
+    ].map((file) => readFileSync(join(chatStyles, file), "utf8")),
   ].join("\n")
+);
+const mobileCss = compileStyles(
+  readFileSync(
+    join(chatStyles, "mobile/chat-message-thread-indicator.scss"),
+    "utf8"
+  )
 );
 const themeCss = compileStyles(
   readFileSync(
@@ -46,7 +54,9 @@ const themeCss = compileStyles(
   )
 );
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_EXECUTABLE,
+});
 try {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 900 },
@@ -86,6 +96,24 @@ try {
           </div>`
         )
         .join("")}
+      <div class="chat-message-container has-thread-indicator">
+        <div class="chat-message">
+          <div class="chat-message-avatar"></div>
+          <div class="chat-message-content">
+            <div class="chat-message-text"><div class="chat-cooked"><p>Thread starter</p></div></div>
+          </div>
+          <a class="chat-message-thread-indicator" href="#thread">
+            <div class="chat-message-thread-indicator__last-reply-avatar"></div>
+            <div class="chat-message-thread-indicator__last-reply-info">
+              <span class="chat-message-thread-indicator__last-reply-username">Member</span>
+              <span class="chat-message-thread-indicator__last-reply-timestamp">1m</span>
+            </div>
+            <div class="chat-message-thread-indicator__replies-count">3 replies</div>
+            <div class="chat-thread-participants"></div>
+            <div class="chat-message-thread-indicator__last-reply-excerpt">Recent reply</div>
+          </a>
+        </div>
+      </div>
     </div>
   `);
 
@@ -121,6 +149,56 @@ try {
   assert.ok(measurements.codeScrolls);
   assert.ok(measurements.tableScrolls);
   console.log("Chat bubble sizes with Core CSS:", measurements);
+
+  const inspectThread = () =>
+    page.locator(".chat-message-thread-indicator").evaluate((indicator) => {
+      const bubble = indicator.closest(".chat-message");
+      return {
+        width: Math.round(bubble.getBoundingClientRect().width),
+        contentWidth: Math.round(
+          bubble.querySelector(".chat-message-content").getBoundingClientRect()
+            .width
+        ),
+        grid: getComputedStyle(indicator).gridTemplateAreas,
+      };
+    });
+  const wideGrid =
+    '"avatar info replies participants" "avatar excerpt excerpt excerpt"';
+  const compactGrid =
+    '"avatar info info participants" "excerpt excerpt excerpt replies"';
+
+  const desktop = await inspectThread();
+  assert.equal(
+    desktop.grid,
+    wideGrid,
+    "wide desktop thread preview uses the full grid"
+  );
+  assert.ok(desktop.contentWidth > 100 && desktop.width <= 500);
+
+  await page
+    .locator(".chat-channel")
+    .evaluate((el) => el.classList.add("chat-drawer"));
+  const drawer = await inspectThread();
+  assert.equal(
+    drawer.grid,
+    compactGrid,
+    "desktop drawer uses Core’s narrow-container grid"
+  );
+  assert.ok(drawer.contentWidth > 100 && drawer.width <= 300);
+
+  await page
+    .locator(".chat-channel")
+    .evaluate((el) => el.classList.remove("chat-drawer"));
+  await page.setViewportSize({ width: 412, height: 900 });
+  await page.addStyleTag({ content: mobileCss });
+  const mobile = await inspectThread();
+  assert.equal(
+    mobile.grid,
+    compactGrid,
+    "mobile thread preview uses the compact grid"
+  );
+  assert.ok(mobile.contentWidth > 100 && mobile.width <= 300);
+  console.log("Thread preview sizes and grids:", { desktop, drawer, mobile });
 } finally {
   await browser.close();
 }
