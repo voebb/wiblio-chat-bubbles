@@ -45,6 +45,8 @@
   );
   position: relative;
   box-sizing: border-box;
+  // Core's inline-size container hides the content's intrinsic width.
+  container-type: normal;
   width: fit-content;
   max-width: min(100%, var(--w-chat-bubble-max-width));
   padding: var(--space-2) var(--space-10) var(--space-2) var(--space-4) !important;
@@ -119,6 +121,11 @@
       }
     }
   }
+}
+
+// Keep Core's participant layout relative to the thread indicator's width.
+.chat-message-thread-indicator {
+  container-type: inline-size;
 }
 
 .chat-reply {
