@@ -68,3 +68,14 @@ Check direct and group messages, consecutive messages, replies, deleted and
 pinned messages, message actions, long content, and the composer. Cover full-page
 chat and the drawer on desktop and mobile, with light and dark palettes, and
 navigation between chat channels and forum pages.
+
+For the width regression, run the Chromium fixture against a Discourse checkout
+with its Node dependencies and Playwright Chromium installed. Use `SASS` to
+select the Dart Sass executable if it is outside your `PATH`.
+
+```sh
+node test/browser/message-sizing-test.mjs /path/to/discourse
+```
+
+The fixture compiles the theme and Core chat styles together because the theme
+QUnit runner omits the theme stylesheet.
