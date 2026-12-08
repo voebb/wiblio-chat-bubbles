@@ -26,6 +26,7 @@ export function syncMessageError(message) {
 
   error.addEventListener("click", (event) => {
     if (event.target.closest(".chat-message-error__retry-btn")) {
+      event.stopPropagation();
       event.preventDefault();
       message
         .querySelector(

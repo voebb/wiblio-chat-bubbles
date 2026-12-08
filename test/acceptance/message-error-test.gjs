@@ -1,4 +1,5 @@
 import { tracked } from "@glimmer/tracking";
+import { on } from "@ember/modifier";
 import { click, find, render, settled } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
@@ -23,6 +24,8 @@ module("Wiblio chat bubbles | Delivery errors", function (hooks) {
   test("retry appears below the bubble and clears after sending", async function (assert) {
     const state = new MessageState();
     let attempts = 0;
+    const selectionClicks = [];
+    const selectMessage = (event) => selectionClicks.push(event.shiftKey);
     const retry = () => {
       attempts++;
       state.error = null;
@@ -30,7 +33,10 @@ module("Wiblio chat bubbles | Delivery errors", function (hooks) {
 
     await render(
       <template>
-        <div class="chat-message-container is-by-current-user">
+        <div
+          class="chat-message-container is-by-current-user"
+          {{on "click" selectMessage}}
+        >
           <div class="chat-message">
             <div class="chat-message-content">
               <p>Hello</p>
@@ -69,9 +75,15 @@ module("Wiblio chat bubbles | Delivery errors", function (hooks) {
       "synchronizing the same error preserves the focused retry control"
     );
 
-    await click(".w-chat-message-error button");
+    await click(".chat-message");
+    await click(".w-chat-message-error button", { shiftKey: true });
     await nextFrame();
 
+    assert.deepEqual(
+      selectionClicks,
+      [false],
+      "retry does not reach the message selection handler, even with Shift"
+    );
     assert.strictEqual(
       attempts,
       1,
