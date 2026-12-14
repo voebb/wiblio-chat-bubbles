@@ -2,6 +2,19 @@
 
 :root {
   --message-left-width: var(--space-5);
+  --w-chat-bubble-max-width: 500px;
+
+  @media (width < 1000px) {
+    --w-chat-bubble-max-width: 400px;
+  }
+
+  @media (width < 600px) {
+    --w-chat-bubble-max-width: 300px;
+  }
+}
+
+.chat-drawer {
+  --w-chat-bubble-max-width: 300px;
 }
 
 .chat-message-container {
@@ -32,7 +45,10 @@
   );
   position: relative;
   box-sizing: border-box;
-  width: 100%;
+  // Core's inline-size container hides the content's intrinsic width.
+  container-type: normal;
+  width: fit-content;
+  max-width: min(100%, var(--w-chat-bubble-max-width));
   padding: var(--space-2) var(--space-10) var(--space-2) var(--space-4) !important;
   border-radius: var(--w-chat-bubble-border-radius);
   border: var(--w-chat-bubble-border-width) solid
@@ -105,6 +121,13 @@
       }
     }
   }
+}
+
+// Core's thread preview queries its ancestor bubble. Give that bubble a
+// definite width so its query container cannot collapse its message content.
+.chat-message-container.has-thread-indicator > .chat-message {
+  container-type: inline-size;
+  width: 100%;
 }
 
 .chat-reply {
@@ -197,52 +220,44 @@
   }
 }
 
-// Group chat specific styles
-body.has-group-chat {
-  // Reverses the hiding of the bubble tail
-  .chat-message-container {
-    &:not(.is-by-current-user) {
-      padding-left: var(--space-10);
+// Each message gets its layout from its own channel, including in the drawer.
+.chat-message-container:has(.w-chat-group-bubble) {
+  &:not(.is-by-current-user) {
+    padding-left: var(--space-10);
 
-      @include viewport.from("lg") {
-        padding-left: var(--space-12);
-      }
+    @include viewport.from("lg") {
+      padding-left: var(--space-12);
+    }
+  }
+
+  &.is-by-current-user {
+    padding-right: var(--space-10);
+
+    @include viewport.from("lg") {
+      padding-right: var(--space-12);
     }
 
-    &.is-by-current-user {
-      // padding-left: unset;
-      padding-right: var(--space-10);
-
-      @include viewport.from("lg") {
-        padding-right: var(--space-12);
-      }
-
-      .chat-message .w-chat-bubble-tail {
-        left: calc(100% + var(--w-chat-bubble-border-width) / 2);
-        right: auto;
-        transform: translateY(0.8125rem) rotate(-90deg);
-      }
-
-      .chat-message-avatar {
-        left: auto;
-        right: calc(var(--message-left-width) * -1.3);
-      }
+    .chat-message .w-chat-bubble-tail {
+      left: calc(100% + var(--w-chat-bubble-border-width) / 2);
+      right: auto;
+      transform: translateY(0.8125rem) rotate(-90deg);
     }
 
-    &:has(+ .chat-message-container.-user-info-hidden) {
-      .chat-message {
-        .w-chat-bubble-tail {
-          display: block;
-        }
-      }
+    .chat-message-avatar {
+      left: auto;
+      right: calc(var(--message-left-width) * -1.3);
     }
+  }
 
-    &.-user-info-hidden {
-      .chat-message {
-        .w-chat-bubble-tail {
-          display: none !important;
-        }
-      }
+  &:has(+ .chat-message-container.-user-info-hidden) {
+    .chat-message .w-chat-bubble-tail {
+      display: block;
+    }
+  }
+
+  &.-user-info-hidden {
+    .chat-message .w-chat-bubble-tail {
+      display: none !important;
     }
   }
 
@@ -251,14 +266,6 @@ body.has-group-chat {
       top: var(--space-9);
       left: calc(-1 * var(--w-chat-bubble-border-width) / 2);
       transform: translateY(0.8125rem) scaleX(-1) rotate(-90deg);
-    }
-
-    .is-by-current-user & {
-      .w-chat-bubble-tail {
-        left: calc(100% + var(--w-chat-bubble-border-width) / 2);
-        right: auto;
-        transform: translateY(0.8125rem) rotate(-90deg);
-      }
     }
 
     .chat-message-avatar {

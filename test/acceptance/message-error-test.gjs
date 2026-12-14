@@ -1,12 +1,21 @@
 import { tracked } from "@glimmer/tracking";
+import { on } from "@ember/modifier";
 import { click, find, render, settled } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import DButton from "discourse/ui-kit/d-button";
+import { BubbleTail } from "../../discourse/api-initializers/chat-bubbles";
 import { syncMessageError } from "../../discourse/lib/message-error";
+
+function nextFrame() {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  });
+}
 
 class MessageState {
   @tracked error = "network_error";
+  @tracked showTail = true;
 }
 
 module("Wiblio chat bubbles | Delivery errors", function (hooks) {
@@ -15,6 +24,8 @@ module("Wiblio chat bubbles | Delivery errors", function (hooks) {
   test("retry appears below the bubble and clears after sending", async function (assert) {
     const state = new MessageState();
     let attempts = 0;
+    const selectionClicks = [];
+    const selectMessage = (event) => selectionClicks.push(event.shiftKey);
     const retry = () => {
       attempts++;
       state.error = null;
@@ -22,10 +33,14 @@ module("Wiblio chat bubbles | Delivery errors", function (hooks) {
 
     await render(
       <template>
-        <div class="chat-message-container is-by-current-user">
+        <div
+          class="chat-message-container is-by-current-user"
+          {{on "click" selectMessage}}
+        >
           <div class="chat-message">
             <div class="chat-message-content">
               <p>Hello</p>
+              <BubbleTail />
               {{#if state.error}}
                 <div class="chat-message-error">
                   <DButton
@@ -42,7 +57,7 @@ module("Wiblio chat bubbles | Delivery errors", function (hooks) {
     );
 
     const message = find(".chat-message");
-    syncMessageError(message);
+    await nextFrame();
 
     assert
       .dom(".chat-message + .w-chat-message-error")
@@ -60,10 +75,15 @@ module("Wiblio chat bubbles | Delivery errors", function (hooks) {
       "synchronizing the same error preserves the focused retry control"
     );
 
-    await click(".w-chat-message-error button");
+    await click(".chat-message");
+    await click(".w-chat-message-error button", { shiftKey: true });
+    await nextFrame();
 
-    syncMessageError(message);
-
+    assert.deepEqual(
+      selectionClicks,
+      [false],
+      "retry does not reach the message selection handler, even with Shift"
+    );
     assert.strictEqual(
       attempts,
       1,
@@ -88,6 +108,9 @@ module("Wiblio chat bubbles | Delivery errors", function (hooks) {
         <div class="chat-message-container">
           <div class="chat-message">
             <div class="chat-message-content">
+              {{#if state.showTail}}
+                <BubbleTail />
+              {{/if}}
               <div class="chat-message-error">{{state.error}}</div>
             </div>
           </div>
@@ -95,12 +118,10 @@ module("Wiblio chat bubbles | Delivery errors", function (hooks) {
       </template>
     );
 
-    const message = find(".chat-message");
-    syncMessageError(message);
+    await nextFrame();
     state.error = "You cannot send messages to this channel";
     await settled();
-    syncMessageError(message);
-    syncMessageError(message);
+    await nextFrame();
 
     assert
       .dom(".w-chat-message-error")
@@ -111,5 +132,14 @@ module("Wiblio chat bubbles | Delivery errors", function (hooks) {
     assert
       .dom(".w-chat-message-error button")
       .doesNotExist("a server error does not offer retry");
+
+    state.showTail = false;
+    await settled();
+    state.error = "A later error";
+    await settled();
+    await nextFrame();
+
+    assert.dom(".w-chat-message-error").doesNotExist();
+    assert.dom(".chat-message-error").isVisible().hasText(state.error);
   });
 });
