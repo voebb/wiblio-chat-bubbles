@@ -1,4 +1,4 @@
-# wiblio-chat-bubbles
+# Wiblio Chat Bubbles
 
 A Discourse theme component containing Wiblio's chat bubbles, message actions,
 composer controls, and message separators. Requires Discourse Chat to be
