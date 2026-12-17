@@ -45,6 +45,7 @@
   );
   position: relative;
   box-sizing: border-box;
+
   // Core's inline-size container hides the content's intrinsic width.
   container-type: normal;
   width: fit-content;
@@ -128,6 +129,42 @@
 .chat-message-container.has-thread-indicator > .chat-message {
   container-type: inline-size;
   width: 100%;
+  grid-template-columns: 0 minmax(0, 1fr);
+  padding: 0 !important;
+  border: 0;
+  background: transparent;
+
+  .chat-message-content {
+    position: relative;
+    padding: var(--space-2) var(--space-10) var(--space-4) var(--space-4);
+    border: var(--w-chat-bubble-border-width) solid
+      var(--w-chat-bubble-outline-color);
+    border-radius: var(--w-chat-bubble-border-radius);
+    background-color: var(--w-chat-bubble-background);
+  }
+
+  .chat-message-left-gutter {
+    position: relative;
+    grid-area: message;
+    justify-self: end;
+    z-index: 1;
+  }
+
+  .chat-message-info__date,
+  .chat-message-left-gutter__date {
+    bottom: var(--space-3);
+  }
+
+  .w-chat-bubble-tail:not(.w-chat-group-bubble) {
+    display: none;
+  }
+
+  .chat-message-thread-indicator {
+    z-index: 1;
+    min-width: 0;
+    margin: calc(-1 * var(--space-2)) var(--space-4) 0;
+    border: 1px solid var(--content-border-color);
+  }
 }
 
 .chat-reply {
